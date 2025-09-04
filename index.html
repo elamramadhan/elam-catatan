@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Catatan</title>
+  <style>
+    :root {
+      --bg-light: #f0f2f5;
+      --text-light: #333;
+      --card-light: #fff;
+
+      --bg-dark: #121212;
+      --text-dark: #f1f1f1;
+      --card-dark: #1e1e1e;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: var(--bg-light);
+      color: var(--text-light);
+      transition: 0.3s;
+    }
+
+    body.dark {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    header {
+      text-align: center;
+      padding: 15px;
+      background: #007bff;
+      color: white;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 10px;
+      resize: none;
+      background: inherit;
+      color: inherit;
+    }
+
+    button {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    .btn-save { background: #28a745; color: white; }
+    .btn-save:hover { background: #218838; }
+
+    .btn-delete { background: #dc3545; color: white; }
+    .btn-delete:hover { background: #c82333; }
+
+    .btn-toggle { background: #6c757d; color: white; }
+    .btn-toggle:hover { background: #5a6268; }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 8px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-right: 10px;
+      background: inherit;
+      color: inherit;
+    }
+
+    .note {
+      background: var(--card-light);
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: relative;
+      transition: 0.3s;
+    }
+
+    body.dark .note {
+      background: var(--card-dark);
+    }
+
+    .note p {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .note button {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📝 Aplikasi Catatan</h1>
+    <p>Tulis, cari, dan simpan catatanmu</p>
+  </header>
+
+  <textarea id="noteInput" placeholder="Tulis catatan di sini..."></textarea>
+  <button class="btn-save" onclick="tambahCatatan()">Simpan Catatan</button>
+  <button class="btn-toggle" onclick="toggleMode()">🌙/☀️ Mode</button>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Cari catatan..." onkeyup="cariCatatan()">
+  </div>
+
+  <div id="notesContainer"></div>
+
+  <script>
+    // Load catatan saat aplikasi dibuka
+    window.onload = function() {
+      tampilCatatan();
+      if (localStorage.getItem("darkMode") === "true") {
+        document.body.classList.add("dark");
+      }
+    };
+
+    function tambahCatatan() {
+      let noteInput = document.getElementById("noteInput");
+      let catatan = noteInput.value.trim();
+
+      if (catatan === "") {
+        alert("Catatan tidak boleh kosong!");
+        return;
+      }
+
+      let notes = JSON.parse(localStorage.getItem("notes")) || [];
+      notes.push(catatan);
+      localStorage.setItem("notes", JSON.stringify(notes));
+
+      noteInput.value = "";
+      tampilCatatan();
+    }
+
+    function hapusCatatan(index) {
+      let notes = JSON.parse(localStorage.getItem("notes")) || [];
+      notes.splice(index, 1);
+      localStorage.setItem("notes", JSON.stringify(notes));
+      tampilCatatan();
+    }
+
+    function tampilCatatan() {
+      let notes = JSON.parse(localStorage.getItem("notes")) || [];
+      let container = document.getElementById("notesContainer");
+      container.innerHTML = "";
+
+      notes.forEach((note, index) => {
+        let div = document.createElement("div");
+        div.className = "note";
+        div.innerHTML = `
+          <p>${note}</p>
+          <button class="btn-delete" onclick="hapusCatatan(${index})">Hapus</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function toggleMode() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("darkMode", document.body.classList.contains("dark"));
+    }
+
+    function cariCatatan() {
+      let input = document.getElementById("searchInput").value.toLowerCase();
+      let notes = document.querySelectorAll(".note");
+
+      notes.forEach(note => {
+        let text = note.innerText.toLowerCase();
+        note.style.display = text.includes(input) ? "" : "none";
+      });
+    }
+  </script>
+</body>
+</html>
